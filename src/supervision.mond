@@ -11,10 +11,10 @@
    Supervisor])
 
 (pub type ['d] ChildSpecification
-  [(:start ~ (Unit -> (Result (Started 'd) StartError)))
-   (:restart ~ Restart)
-   (:significant ~ Bool)
-   (:child_type ~ ChildType)])
+  [:start (Unit -> (Result (Started 'd) StartError))
+   :restart Restart
+   :significant Bool
+   :child_type ChildType])
 
 (pub let worker {start}
   (ChildSpecification
@@ -35,10 +35,10 @@
     :significant value))
 
 (pub let timeout {ms child}
-  (match (:child_type child)
-    (Worker _) ~> (with child
+  (match (:child_type child) with
+    (Worker _) -> (with child
                     :child_type (Worker ms))
-    _ ~> child))
+    _ -> child))
 
 (pub let restart {restart_value child}
   (with child
@@ -47,12 +47,12 @@
 (pub let map_data {transform child}
   (ChildSpecification
     :start (f {} ->
-      (match ((:start child))
-        (Ok started) ~> (Ok
+      (match ((:start child)) with
+        (Ok started) -> (Ok
                           (Started
                             :pid (:pid started)
                             :data (transform (:data started))))
-        (Error error) ~> (Error error)))
+        (Error error) -> (Error error)))
     :restart (:restart child)
     :significant (:significant child)
     :child_type (:child_type child)))

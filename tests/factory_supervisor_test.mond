@@ -9,21 +9,21 @@
   [(StartedChild ~ String process/Pid)])
 
 (let expect_ok {result message}
-  (match result
-    (Ok value) ~> (Ok value)
-    (Error _) ~> (Error message)))
+  (match result with
+    (Ok value) -> (Ok value)
+    (Error _) -> (Error message)))
 
 (let expect_timeout {result}
-  (match result
-    (Error err) ~> (assert_eq (process/error_kind err) "timeout")
-    (Ok _) ~> (Error "expected timeout")))
+  (match result with
+    (Error err) -> (assert_eq (process/error_kind err) "timeout")
+    (Ok _) -> (Error "expected timeout")))
 
 (let next_child_pid {subject expected_name}
-  (match (process/receive_timeout subject 300)
-    (Ok (StartedChild name pid)) ~> (let? [_ (assert_eq name expected_name)]
+  (match (process/receive_timeout subject 300) with
+    (Ok (StartedChild name pid)) -> (let? [_ (assert_eq name expected_name)]
                                       (Ok pid))
-    (Error _) ~> (Error "timed out waiting for child start")
-    (Ok _) ~> (Error "unexpected child start notice")))
+    (Error _) -> (Error "timed out waiting for child start")
+    (Ok _) -> (Error "unexpected child start notice")))
 
 (let cleanup_supervisor {pid}
   (do (process/send_exit pid)
@@ -226,12 +226,12 @@
              "named factory supervisor failed to start")]
       (let [supervisor_pid (:pid started)
             named_supervisor (factory_supervisor/get_by_name name)]
-        (let? [_ (match (factory_supervisor/start builder)
-                 (Error (actor/InitFailed reason)) ~> (assert_eq
-                                                        reason
-                                                        "already started")
-                 (Error _) ~> (Error "expected InitFailed for duplicate name")
-                 (Ok _) ~> (Error "expected duplicate named start to fail"))]
+        (let? [_ (match (factory_supervisor/start builder) with
+                   (Error (actor/InitFailed reason)) -> (assert_eq
+                                                          reason
+                                                          "already started")
+                   (Error _) -> (Error "expected InitFailed for duplicate name")
+                   (Ok _) -> (Error "expected duplicate named start to fail"))]
           (let? [child1 (expect_ok
                    (factory_supervisor/start_child named_supervisor "1")
                    "named child 1 failed to start")]
