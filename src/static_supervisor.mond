@@ -54,15 +54,23 @@
       (supervision/map_data (f {_} -> ()) child)
       (:children builder))))
 
-(extern let module_of ~ ((Unknown -> (Result Unknown Unknown)) -> Atom) mond_otp_supervisor_helpers/module_of)
-(extern let start_static_supervisor ~ (Atom
-  -> Atom
-  -> Int
-  -> Int
-  -> Atom
-  -> (List (Map Atom Unknown))
-  -> (Result Pid Unknown)) mond_otp_supervisor_helpers/start_static_supervisor)
-(extern let convert_erlang_start_error ~ (Unknown -> StartError) gleam_otp_external/convert_erlang_start_error)
+(extern let module_of ~
+  ((Unknown -> (Result Unknown Unknown)) -> Atom)
+  mond_otp_supervisor_helpers/module_of)
+
+(extern let start_static_supervisor ~
+  (Atom
+    -> Atom
+    -> Int
+    -> Int
+    -> Atom
+    -> (List (Map Atom Unknown))
+    -> (Result Pid Unknown))
+  mond_otp_supervisor_helpers/start_static_supervisor)
+
+(extern let convert_erlang_start_error ~
+  (Unknown -> StartError)
+  gleam_otp_external/convert_erlang_start_error)
 
 (pub let start {builder}
   (match (start_static_supervisor

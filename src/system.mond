@@ -24,8 +24,12 @@
    (GetState ~ (Unknown -> Unit))
    (GetStatus ~ (StatusInfo -> Unit))])
 
-(pub extern let debug_state ~ (List DebugOption -> DebugState) sys/debug_options)
+(pub extern let debug_state ~
+  (List DebugOption -> DebugState)
+  sys/debug_options)
+
 (pub extern let get_state ~ (Pid -> Unknown) sys/get_state)
+
 (extern let erl_suspend ~ (Pid -> Unknown) sys/suspend)
 
 (pub let suspend {pid}

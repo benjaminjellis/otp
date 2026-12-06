@@ -15,6 +15,7 @@
  Worker
  Supervisor])
 (use supervision)
+
 (pub extern type ['arg 'data] Message)
 
 (pub type ['arg 'data] SupervisorRef
@@ -71,34 +72,45 @@
                     :restart_strategy restart_value)
     _ -> builder))
 
-(extern let module_of ~ ((Unknown -> (Result Unknown Unknown)) -> Atom) mond_otp_supervisor_helpers/module_of)
-(extern let start_factory_supervisor ~ (Atom
-  -> Int
-  -> Int
-  -> Atom
-  -> Atom
-  -> Int
-  -> ('arg -> (Result (Started 'data) StartError))
-  -> (Result Pid Unknown)) mond_otp_supervisor_helpers/start_factory_supervisor)
-(extern let convert_erlang_start_error ~ (Unknown -> StartError) gleam_otp_external/convert_erlang_start_error)
-(extern let start_factory_child_pid ~ (Pid
-  -> 'arg
-  -> (Result (Pair Pid 'data) StartError)) mond_otp_supervisor_helpers/start_factory_child_pid)
-(extern let start_factory_child_name ~ ((Name (Message 'arg 'data))
-  -> 'arg
-  -> (Result (Pair Pid 'data) StartError)) mond_otp_supervisor_helpers/start_factory_child_name)
+(extern let module_of ~
+  ((Unknown -> (Result Unknown Unknown)) -> Atom)
+  mond_otp_supervisor_helpers/module_of)
+
+(extern let start_factory_supervisor ~
+  (Atom
+    -> Int
+    -> Int
+    -> Atom
+    -> Atom
+    -> Int
+    -> ('arg -> (Result (Started 'data) StartError))
+    -> (Result Pid Unknown))
+  mond_otp_supervisor_helpers/start_factory_supervisor)
+
+(extern let convert_erlang_start_error ~
+  (Unknown -> StartError)
+  gleam_otp_external/convert_erlang_start_error)
+
+(extern let start_factory_child_pid ~
+  (Pid -> 'arg -> (Result (Pair Pid 'data) StartError))
+  mond_otp_supervisor_helpers/start_factory_child_pid)
+
+(extern let start_factory_child_name ~
+  ((Name (Message 'arg 'data)) -> 'arg -> (Result (Pair Pid 'data) StartError))
+  mond_otp_supervisor_helpers/start_factory_child_name)
 
 (pub let start {builder}
-  (match (start_factory_supervisor
-    (module_of init)
-    (:intensity builder)
-    (:period builder)
-    (restart_atom (:restart_strategy builder))
-    (child_type_atom (:child_type builder))
-    (shutdown_value (:child_type builder))
-    (:template builder)) with
-    (Ok pid) -> (finalise_named_start pid builder)
-    (Error error) -> (Error (convert_erlang_start_error error))))
+  (let [result (start_factory_supervisor
+          (module_of init)
+          (:intensity builder)
+          (:period builder)
+          (restart_atom (:restart_strategy builder))
+          (child_type_atom (:child_type builder))
+          (shutdown_value (:child_type builder))
+          (:template builder))]
+    (match result with
+      (Ok pid) -> (finalise_named_start pid builder)
+      (Error error) -> (Error (convert_erlang_start_error error)))))
 
 (pub let supervised {builder}
   (supervision/supervisor (f {} -> (start builder))))
