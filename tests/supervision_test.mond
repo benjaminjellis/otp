@@ -49,6 +49,6 @@
     (let? [_ (assert_eq (:restart mapped) supervision/Permanent)]
       (let? [_ (assert_eq (:significant mapped) False)]
         (let? [_ (assert_eq (:child_type mapped) (supervision/Worker 5000))]
-          (match ((:start mapped))
-            (Ok started) ~> (assert_eq (:data started) 42)
-            (Error _) ~> (Error "mapped child failed to start")))))))
+          (match ((:start mapped)) with
+            (Ok started) -> (assert_eq (:data started) 42)
+            (Error _) -> (Error "mapped child failed to start")))))))

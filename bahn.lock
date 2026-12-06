@@ -2,15 +2,15 @@ version = 2
 
 [[root]]
 alias = "std"
-package = "std@git+https://github.com/benjaminjellis/mond-std.git#2b43bf695cf9bff1651a745decbaec5d22c56acc"
+package = "std@git+https://github.com/benjaminjellis/mond-std.git#5d000df383fbf250ab1b21905742d3ad12dc1d0c"
 git = "https://github.com/benjaminjellis/mond-std.git"
-tag = "0.0.11"
+tag = "0.0.12"
 
 [[package]]
-id = "std@git+https://github.com/benjaminjellis/mond-std.git#2b43bf695cf9bff1651a745decbaec5d22c56acc"
+id = "std@git+https://github.com/benjaminjellis/mond-std.git#5d000df383fbf250ab1b21905742d3ad12dc1d0c"
 name = "std"
 source = "git+https://github.com/benjaminjellis/mond-std.git"
 git = "https://github.com/benjaminjellis/mond-std.git"
-tag = "0.0.11"
-resolved_rev = "2b43bf695cf9bff1651a745decbaec5d22c56acc"
+tag = "0.0.12"
+resolved_rev = "5d000df383fbf250ab1b21905742d3ad12dc1d0c"
 dependencies = []

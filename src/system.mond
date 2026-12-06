@@ -12,11 +12,11 @@
 (pub extern type DebugState)
 
 (pub type StatusInfo
-  [(:module ~ Atom)
-   (:parent ~ Pid)
-   (:debug_state ~ DebugState)
-   (:state ~ Unknown)
-   (:mode ~ Mode)])
+  [:module Atom
+   :parent Pid
+   :debug_state DebugState
+   :state Unknown
+   :mode Mode])
 
 (pub type SystemMessage
   [(Resume ~ (Unit -> Unit))

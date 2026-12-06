@@ -1,8 +1,8 @@
 [package]
 name = "otp"
 version = "0.0.2"
-mond_version = "0.0.19"
+min_mond_version = "0.0.21"
 
 [dependencies]
-std = { git = "https://github.com/benjaminjellis/mond-std.git", tag = "0.0.11" }
+std = { git = "https://github.com/benjaminjellis/mond-std.git", tag = "0.0.12" }
 

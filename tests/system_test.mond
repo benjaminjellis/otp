@@ -11,23 +11,23 @@
    Shutdown])
 
 (let handle_counter_message {count message}
-  (match message
-    (Probe reply_subject) ~>
+  (match message with
+    (Probe reply_subject) ->
       (do (process/send reply_subject count)
           (actor/continue (+ count 1)))
-    Shutdown ~> (actor/stop)))
+    Shutdown -> (actor/stop)))
 
 (let expect_timeout {result}
-  (match result
-    (Error err) ~> (assert_eq (process/error_kind err) "timeout")
-    (Ok _) ~> (Error "expected timeout")))
+  (match result with
+    (Error err) -> (assert_eq (process/error_kind err) "timeout")
+    (Ok _) -> (Error "expected timeout")))
 
 (test
   "system/get_state returns actor state and suspend/resume pauses message handling"
   (let [builder (actor/on_message handle_counter_message (actor/new 10))]
-    (match (actor/start builder)
-      (Error _) ~> (Error "actor failed to start")
-      (Ok started) ~> (let [subject (:data started)
+    (match (actor/start builder) with
+      (Error _) -> (Error "actor failed to start")
+      (Ok started) -> (let [subject (:data started)
                             pid (:pid started)
                             reply_after_resume (process/new_subject)]
                         (let? [_ (assert_eq

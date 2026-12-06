@@ -13,8 +13,8 @@
    (Stop ~ ExitReason)])
 
 (pub type ['s 'm] ContinuePayload
-  [(:state ~ 's)
-   (:selector ~ (Option (Selector 'm)))])
+  [:state 's
+   :selector (Option (Selector 'm))])
 
 (pub let continue {state}
   (Continue (ContinuePayload :state state :selector None)))
@@ -26,20 +26,20 @@
   (Stop (Abnormal (unknown/from_string reason))))
 
 (pub let with_selector {selector value}
-  (match value
-    (Continue payload) ~> (Continue
+  (match value with
+    (Continue payload) -> (Continue
                             (with payload
                               :selector (Some selector)))
-    (Stop _) ~> value))
+    (Stop _) -> value))
 
 (pub type ['d] Started
-  [(:pid ~ Pid)
-   (:data ~ 'd)])
+  [:pid Pid
+   :data 'd])
 
 (pub type ['s 'm 'd] Initialised
-  [(:state ~ 's)
-   (:selector ~ (Option (Selector 'm)))
-   (:return ~ 'd)])
+  [:state 's
+   :selector (Option (Selector 'm))
+   :return 'd])
 
 (pub let initialised {state}
   (Initialised :state state :selector None :return ()))
@@ -55,10 +55,10 @@
     :return result))
 
 (pub type ['s 'm 'r] Builder
-  [(:initialise ~ ((Subject 'm) -> (Result (Initialised 's 'm 'r) String)))
-   (:initialisation_timeout ~ Int)
-   (:name ~ (Option (process/Name 'm)))
-   (:on_message ~ ('s -> 'm -> Next 's 'm))])
+  [:initialise ((Subject 'm) -> (Result (Initialised 's 'm 'r) String))
+   :initialisation_timeout Int
+   :name (Option (process/Name 'm))
+   :on_message ('s -> 'm -> Next 's 'm)])
 
 (pub let new {state}
   (let [init (f {subject} ->
@@ -87,10 +87,10 @@
     :name (Some name)))
 
 (pub let exit_process {reason}
-  (match reason
-    (Abnormal reason) ~> (process/send_abnormal_exit (process/self) reason)
-    Killed ~> (process/kill (process/self))
-    _ ~> ())
+  (match reason with
+    (Abnormal reason) -> (process/send_abnormal_exit (process/self) reason)
+    Killed -> (process/kill (process/self))
+    _ -> ())
   reason)
 
 (pub type StartError
@@ -117,14 +117,14 @@
 (extern let call_timeout ~ (Unit -> 'a) mond_otp_actor_helpers/call_timeout)
 
 (let try_register_self {name}
-  (match (process/register (process/self) name)
-    (Ok _) ~> (Ok ())
-    (Error _) ~> (Error "name already registered")))
+  (match (process/register (process/self) name) with
+    (Ok _) -> (Ok ())
+    (Error _) -> (Error "name already registered")))
 
 (let new_subject_for_actor {builder}
-  (match (:name builder)
-    None ~> (Ok (process/new_subject))
-    (Some name) ~> (let? [_ (try_register_self name)]
+  (match (:name builder) with
+    None -> (Ok (process/new_subject))
+    (Some name) -> (let? [_ (try_register_self name)]
                      (Ok (process/named_subject name)))))
 
 (pub let run_actor_init {builder _parent}
@@ -138,12 +138,12 @@
    (Unexpected ~ Unknown)])
 
 (type ['s 'm] Self
-  [(:mode ~ Mode)
-   (:parent ~ Pid)
-   (:state ~ 's)
-   (:message_handler ~ ('s -> 'm -> Next 's 'm))
-   (:debug_state ~ DebugState)
-   (:selector ~ Selector (Message 'm))])
+  [:mode Mode
+   :parent Pid
+   :state 's
+   :message_handler ('s -> 'm -> Next 's 'm)
+   :debug_state DebugState
+   :selector (Selector (Message 'm))])
 
 (extern let convert_system_message ~ (Unknown -> Message 'm) gleam_otp_external/convert_system_message)
 
@@ -163,44 +163,44 @@
     selector))
 
 (let receive_message {self}
-  (let [base_selector (match (:mode self)
-          Suspended ~> (process/new_selector)
-          Running ~> (|> (process/new_selector)
-                         (process/select_other Unexpected)
-                         (process/merge_selector (:selector self))))
+  (let [base_selector (match (:mode self) with
+                        Suspended -> (process/new_selector)
+                        Running -> (|> (process/new_selector)
+                                       (process/select_other Unexpected)
+                                       (process/merge_selector (:selector self))))
         selector (select_system_messages base_selector)]
     (process/selector_receive_forever selector)))
 
 (let loop {self}
-  (match (receive_message self)
-    (System s) ~>
-      (match s
-        (GetState callback) ~>
+  (match (receive_message self) with
+    (System s) ->
+      (match s with
+        (GetState callback) ->
           (do (callback (erase (:state self)))
               (loop self))
-        (Resume callback) ~>
+        (Resume callback) ->
           (do (callback)
               (loop
                 (with self
                   :mode Running)))
-        (Suspend callback) ~>
+        (Suspend callback) ->
           (do (callback)
               (loop
                 (with self
                   :mode Suspended)))
-        (GetStatus callback) ~>
+        (GetStatus callback) ->
           (do (callback (process_status_info self))
               (loop self)))
-    (Unexpected _) ~> (loop self)
-    (Message msg) ~>
-      (match ((:message_handler self) (:state self) msg)
-        (Stop reason) ~> (exit_process reason)
-        (Continue payload) ~> (let [state (:state payload)
-                                    selector (match (:selector payload)
-                                      None ~> (:selector self)
-                                      (Some selected) ~> (process/map_selector
-                                                           Message
-                                                           selected))
+    (Unexpected _) -> (loop self)
+    (Message msg) ->
+      (match ((:message_handler self) (:state self) msg) with
+        (Stop reason) -> (exit_process reason)
+        (Continue payload) -> (let [state (:state payload)
+                                    selector (match (:selector payload) with
+                                               None -> (:selector self)
+                                               (Some selected) -> (process/map_selector
+                                                                    Message
+                                                                    selected))
                                     next_self (with self
                                       :state state
                                       :selector selector)]
@@ -208,12 +208,12 @@
 
 ;;;  Init was OK, send the subject to the parent and start handling messages.
 (let run_actor_init_sucess {subject init_result ack parent builder}
-  (let [base_selector (match (:selector init_result)
-          (Some x) ~> x
-          None ~> (process/select_map
-                    subject
-                    (f {value} -> value)
-                    (process/new_selector)))
+  (let [base_selector (match (:selector init_result) with
+                        (Some x) -> x
+                        None -> (process/select_map
+                                  subject
+                                  (f {value} -> value)
+                                  (process/new_selector)))
         selector (process/map_selector Message base_selector)]
     (do (process/send ack (Ok (:return init_result)))
         (let [state (:state init_result)
@@ -229,8 +229,8 @@
           (loop self)))))
 
 (pub let initialise_actor {builder parent ack}
-  (match (run_actor_init builder parent)
-    (Ok pair) ~>
+  (match (run_actor_init builder parent) with
+    (Ok pair) ->
       (do (run_actor_init_sucess
             (:first pair)
             (:second pair)
@@ -238,7 +238,7 @@
             parent
             builder)
           ())
-    (Error err) ~>
+    (Error err) ->
       (do (process/send ack (Error err))
           ())))
 
@@ -251,11 +251,11 @@
         monitor (monitor_process child)
         result (wait_for_start ack_subject monitor timeout)
         _ (demonitor_process monitor)]
-    (match result
-      (Ack (Ok data)) ~> (Ok (Started :pid child :data data))
-      (Ack (Error reason)) ~> (Error (InitFailed reason))
-      (Mon reason) ~> (Error (InitExited reason))
-      StartTimeout ~>
+    (match result with
+      (Ack (Ok data)) -> (Ok (Started :pid child :data data))
+      (Ack (Error reason)) -> (Error (InitFailed reason))
+      (Mon reason) -> (Error (InitExited reason))
+      StartTimeout ->
         (do (process/unlink child)
             (kill_process child)
             (Error InitTimeout)))))
@@ -270,6 +270,6 @@
   (let [reply_subject (process/new_subject)
         message (make_message reply_subject)
         _ (process/send subject message)]
-    (match (process/receive_timeout reply_subject timeout)
-      (Ok reply) ~> reply
-      (Error _) ~> (call_timeout))))
+    (match (process/receive_timeout reply_subject timeout) with
+      (Ok reply) -> reply
+      (Error _) -> (call_timeout))))
