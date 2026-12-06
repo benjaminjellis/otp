@@ -5,7 +5,6 @@
 (use std/atom)
 (use std/unknown [Unknown])
 (use std/pair [Pair])
-(use std/unknown)
 (use system [Mode DebugState SystemMessage StatusInfo])
 
 (pub type ['s 'm] Next
@@ -104,16 +103,31 @@
    StartTimeout])
 
 (extern type MonitorRef)
-(extern let monitor_process ~ (Pid -> MonitorRef) mond_otp_actor_helpers/monitor_process)
-(extern let demonitor_process ~ (MonitorRef -> Unit) mond_otp_actor_helpers/demonitor_process)
+
+(extern let monitor_process ~
+  (Pid -> MonitorRef)
+  mond_otp_actor_helpers/monitor_process)
+
+(extern let demonitor_process ~
+  (MonitorRef -> Unit)
+  mond_otp_actor_helpers/demonitor_process)
+
 (extern let kill_process ~ (Pid -> Unit) mond_otp_actor_helpers/kill_process)
-(extern let wait_for_start ~ ((Subject (Result 'd String))
-  -> MonitorRef
-  -> Int
-  -> (StartInitMessage 'd)) mond_otp_actor_helpers/wait_for_start)
-(extern let receive_forever ~ ((Subject 'm) -> 'm) mond_otp_actor_helpers/receive_forever)
+
+(extern let wait_for_start ~
+  ((Subject (Result 'd String)) -> MonitorRef -> Int -> (StartInitMessage 'd))
+  mond_otp_actor_helpers/wait_for_start)
+
+(extern let receive_forever ~
+  ((Subject 'm) -> 'm)
+  mond_otp_actor_helpers/receive_forever)
+
 (extern let kill_self ~ (Unit -> Unit) mond_otp_actor_helpers/kill_self)
-(extern let exit_abnormal ~ (unknown/Unknown -> Unit) mond_otp_actor_helpers/exit_abnormal)
+
+(extern let exit_abnormal ~
+  (unknown/Unknown -> Unit)
+  mond_otp_actor_helpers/exit_abnormal)
+
 (extern let call_timeout ~ (Unit -> 'a) mond_otp_actor_helpers/call_timeout)
 
 (let try_register_self {name}
@@ -145,7 +159,9 @@
    :debug_state DebugState
    :selector (Selector (Message 'm))])
 
-(extern let convert_system_message ~ (Unknown -> Message 'm) gleam_otp_external/convert_system_message)
+(extern let convert_system_message ~
+  (Unknown -> Message 'm)
+  gleam_otp_external/convert_system_message)
 
 (let process_status_info {self}
   (StatusInfo

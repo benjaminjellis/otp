@@ -4,7 +4,10 @@
 (use std/result [Result])
 (use std/testing [assert_eq])
 (use std/unknown)
-(extern let unwrap_sys_get_state ~ (unknown/Unknown -> unknown/Unknown) otp_test_helpers/unwrap_sys_get_state)
+
+(extern let unwrap_sys_get_state ~
+  (unknown/Unknown -> unknown/Unknown)
+  otp_test_helpers/unwrap_sys_get_state)
 
 (type CounterMessage
   [(Probe ~ (process/Subject Int))
